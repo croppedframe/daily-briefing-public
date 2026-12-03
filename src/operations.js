@@ -61,7 +61,9 @@ export function persistRunOutcome({ config, state, generatedAt, sections, runHea
 
   if (config.briefing.saveState) {
     for (const section of sections) {
-      if (section.health.queriesFailed === 0) noteTopicRun(state, section.id, generatedAt);
+      if (section.health.queriesFailed === 0 && !section.health.newsCollectionFailed) {
+        noteTopicRun(state, section.id, config.briefing.endTime || generatedAt);
+      }
     }
     saveBriefingState(config.briefing.stateFile, state);
     console.log(`Briefing sent to ${config.email.to}: ${result.messageId || "ok"}`);

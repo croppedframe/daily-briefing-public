@@ -200,8 +200,8 @@ export function filterNewsItemsByWindow(items, { startTime, endTime } = {}) {
   });
 }
 
-export async function fetchNewsContext(newsConfig, { startTime, endTime } = {}) {
-  if (!newsConfig?.query) return undefined;
+export async function fetchNewsContextResult(newsConfig, { startTime, endTime } = {}) {
+  if (!newsConfig?.query) return { context: undefined, succeeded: true };
 
   const maxItems = newsConfig.maxItems ?? 6;
   const cautionPublishers = newsConfig.cautionPublishers || DEFAULT_CAUTION_PUBLISHERS;
@@ -218,13 +218,19 @@ export async function fetchNewsContext(newsConfig, { startTime, endTime } = {}) 
       endTime ? `through ${new Date(endTime).toISOString()}` : undefined,
     ].filter(Boolean).join(" ");
 
-    return [
+    const context = [
       `Google News query: ${query}`,
       coverage ? `Google News publication cutoff: ${coverage}.` : "",
       "Use these articles as context only. Separate concrete catalysts from recap, opinion, price-action filler, and syndicated finance-media chatter. Cite each reported item with an inline markdown link to its supplied direct publisher URL. Items without direct article links are excluded. Never invent a URL.",
       formatNewsItems(items, cautionPublishers),
     ].filter(Boolean).join("\n\n");
+    return { context, succeeded: true };
   } catch (error) {
-    return `Google News query: ${query}\nNews context unavailable: ${error.message}`;
+    return { context: `Google News query: ${query}\nNews context unavailable: ${error.message}`, succeeded: false };
   }
+}
+
+// Preserve the text-only API used by local generation and other callers.
+export async function fetchNewsContext(newsConfig, options) {
+  return (await fetchNewsContextResult(newsConfig, options)).context;
 }

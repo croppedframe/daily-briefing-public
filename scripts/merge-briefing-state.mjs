@@ -32,6 +32,9 @@ function mergeQueries(left = {}, right = {}) {
       ...value,
       sinceId: maxTweetId(existing.sinceId, value.sinceId),
       updatedAt: latestTimestamp(existing.updatedAt, value.updatedAt),
+      ...((existing.coveredThrough || value.coveredThrough) ? {
+        coveredThrough: latestTimestamp(existing.coveredThrough, value.coveredThrough),
+      } : {}),
     };
   }
 

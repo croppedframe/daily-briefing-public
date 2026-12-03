@@ -89,6 +89,23 @@ export function updatedAtForQuery(state, query) {
   return state.queries[queryKey(query)]?.updatedAt;
 }
 
+export function coverageEndForQuery(state, query) {
+  return state.queries[queryKey(query)]?.coveredThrough;
+}
+
+export function noteQueryCoverage(state, query, endTime) {
+  const key = queryKey(query);
+  const existing = state.queries[key] || {};
+  const coveredThrough = new Date(endTime).toISOString();
+  // A saved historical run must not rewind a newer successful window.
+  state.queries[key] = {
+    ...existing,
+    coveredThrough: existing.coveredThrough && new Date(existing.coveredThrough) > new Date(coveredThrough)
+      ? existing.coveredThrough : coveredThrough,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 export function lastRunAtForTopic(state, topicId) {
   return state.topics[topicId]?.lastRunAt;
 }

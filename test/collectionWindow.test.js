@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { queryStartTime } from "../src/collectionWindow.js";
-import { noteFetchedPosts, noteTopicRun, updatedAtForQuery } from "../src/state.js";
+import { noteFetchedPosts, noteQueryCoverage, noteTopicRun } from "../src/state.js";
 
 function emptyState() {
   return {
@@ -23,7 +23,8 @@ test("a failed source retains the last successful topic window while successful 
   noteTopicRun(state, "example-topic", previousTopicRun);
   noteFetchedPosts(state, successfulQuery, [{ id: "1950000000000000000" }]);
 
-  const successfulCursor = updatedAtForQuery(state, successfulQuery);
+  const successfulCursor = "2026-07-11T12:00:00.000Z";
+  noteQueryCoverage(state, successfulQuery, successfulCursor);
   const generatedAt = new Date(new Date(successfulCursor).getTime() + 60_000);
 
   assert.equal(

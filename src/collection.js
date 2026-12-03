@@ -1,11 +1,12 @@
 import { topicIsDue } from "./cadence.js";
 import { queryStartTime } from "./collectionWindow.js";
 import { fetchMarketContext } from "./marketData.js";
-import { fetchNewsContext } from "./newsContext.js";
+import { fetchNewsContextResult } from "./newsContext.js";
 import { selectSignalPosts, sourcePostsForSection } from "./postFilter.js";
 import {
   createSeenPostIndex,
   noteFetchedPosts,
+  noteQueryCoverage,
   sinceIdForQuery,
 } from "./state.js";
 import { fetchSportsContext } from "./sportsData.js";
@@ -28,6 +29,7 @@ export async function collectTopic(config, topic, state, generatedAt, openAiUsag
   ].filter(Boolean);
   const rawPosts = [];
   const collectionWarnings = [];
+  const coverageEnd = config.briefing.endTime || generatedAt.toISOString();
   const seenPostIndex = createSeenPostIndex(state);
   const health = {
     id: topic.id,
@@ -91,6 +93,7 @@ export async function collectTopic(config, topic, state, generatedAt, openAiUsag
         label: query,
         query,
       });
+      noteQueryCoverage(state, cursorKey, coverageEnd);
       seenPostIndex.add(fetchedPosts);
     } catch (error) {
       if (error instanceof XCreditsDepletedError) throw error;
@@ -104,17 +107,25 @@ export async function collectTopic(config, topic, state, generatedAt, openAiUsag
 
   const posts = selectSignalPosts(topic, rawPosts);
   const marketContext = await fetchMarketContext(topic.marketData);
+  const newsCursorKey = `google-news:${topic.news?.query || topic.id}`;
   const newsStartTime = queryStartTime({
     explicitStartTime: config.briefing.startTime,
     state,
     topicId: topic.id,
-    cursorKey: `google-news:${topic.news?.query || topic.id}`,
+    cursorKey: newsCursorKey,
     generatedAt,
   });
-  const newsContext = await fetchNewsContext(topic.news, {
+  const newsResult = await fetchNewsContextResult(topic.news, {
     startTime: newsStartTime,
-    endTime: config.briefing.endTime || generatedAt.toISOString(),
+    endTime: coverageEnd,
   });
+  const newsContext = newsResult.context;
+  health.newsCollectionFailed = !newsResult.succeeded;
+  if (topic.news?.query && newsResult.succeeded) {
+    noteQueryCoverage(state, newsCursorKey, coverageEnd);
+  } else if (!newsResult.succeeded) {
+    collectionWarnings.push(newsContext);
+  }
   const sportsContext = await fetchSportsContext(topic.sportsData, { generatedAt, timezone: config.briefing.timezone });
   const summary = await summarizeTopic({
     apiKey: config.openai.apiKey,
