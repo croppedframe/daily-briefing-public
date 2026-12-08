@@ -72,12 +72,12 @@ test("Google News URL resolution accepts article URLs and rejects publisher home
   assert.equal(googleNewsArticleId("https://news.google.com/rss/articles/encoded-id?oc=5"), "encoded-id");
   assert.equal(isLikelyArticleUrl("https://time.com/"), false);
   assert.equal(isLikelyArticleUrl("https://itep.org/"), false);
-  assert.equal(isLikelyArticleUrl("https://www.reuters.com/world/example-story-2026-08-12/"), true);
+  assert.equal(isLikelyArticleUrl("https://www.reuters.com/sports/example-story-2026-08-12/"), true);
 
-  const article = JSON.stringify(["garturlres", "https://www.reuters.com/world/example-story-2026-08-12/"]);
+  const article = JSON.stringify(["garturlres", "https://www.reuters.com/sports/example-story-2026-08-12/"]);
   const homepage = JSON.stringify(["garturlres", "https://time.com/"]);
   const response = `)]}'\n\n${JSON.stringify([["wrb.fr", "Fbv4je", article], ["wrb.fr", "Fbv4je", homepage]])}`;
-  assert.deepEqual(parseGoogleNewsBatchResponse(response), ["https://www.reuters.com/world/example-story-2026-08-12/", undefined]);
+  assert.deepEqual(parseGoogleNewsBatchResponse(response), ["https://www.reuters.com/sports/example-story-2026-08-12/", undefined]);
 });
 
 test("failed Google URL resolution removes the redirect and preserves publisher context", async () => {

@@ -27,7 +27,7 @@ function health(id, fetchedPosts) {
 }
 
 test("recipient route receives only its topic health and recomputed totals", () => {
-  const runHealth = { totals: { fetchedPosts: 7 }, topics: [health("world", 5), health("stocks", 2)] };
+  const runHealth = { totals: { fetchedPosts: 7 }, topics: [health("sports", 5), health("stocks", 2)] };
   const filtered = filterRunHealth(runHealth, ["stocks"]);
 
   assert.deepEqual(filtered.topics.map((topic) => topic.id), ["stocks"]);
@@ -36,10 +36,10 @@ test("recipient route receives only its topic health and recomputed totals", () 
 });
 
 test("full routes retain the synthesized subject while single-topic routes request more fallback headlines", () => {
-  const sections = [{ id: "world" }, { id: "stocks" }];
-  assert.equal(routeIncludesAllSections(["stocks", "world"], sections), true);
+  const sections = [{ id: "sports" }, { id: "stocks" }];
+  assert.equal(routeIncludesAllSections(["stocks", "sports"], sections), true);
   assert.deepEqual(
-    sharedSubjectOptions({ route: { topicIds: ["world", "stocks"] }, sections, sharedSections: sections, subject: "Lead" }),
+    sharedSubjectOptions({ route: { topicIds: ["sports", "stocks"] }, sections, sharedSections: sections, subject: "Lead" }),
     { subject: "Lead" },
   );
   assert.deepEqual(
@@ -50,15 +50,15 @@ test("full routes retain the synthesized subject while single-topic routes reque
 
 test("shared route subjects are synthesized once per unique filtered topic set", async () => {
   const sections = [
-    { id: "world", summary: "World summary" },
+    { id: "sports", summary: "Sports summary" },
     { id: "stocks", summary: "Stocks summary" },
     { id: "energy", summary: "Energy summary" },
   ];
   const routes = [
-    { to: "one@example.com", topicIds: ["world", "stocks"] },
-    { to: "two@example.com", topicIds: ["stocks", "world"] },
+    { to: "one@example.com", topicIds: ["sports", "stocks"] },
+    { to: "two@example.com", topicIds: ["stocks", "sports"] },
     { to: "three@example.com", topicIds: ["energy"] },
-    { to: "four@example.com", topicIds: ["world", "stocks", "energy"] },
+    { to: "four@example.com", topicIds: ["sports", "stocks", "energy"] },
   ];
   const calls = [];
   const synthesize = async ({ sections: selectedSections, usageSink }) => {
@@ -78,16 +78,16 @@ test("shared route subjects are synthesized once per unique filtered topic set",
     synthesize,
   });
 
-  assert.deepEqual(calls, [["world", "stocks"], ["energy"]]);
+  assert.deepEqual(calls, [["sports", "stocks"], ["energy"]]);
   assert.equal(usage.length, 2);
-  assert.equal(subjects.get(sharedRouteKey(["stocks", "world"])), "Subject for world+stocks");
+  assert.equal(subjects.get(sharedRouteKey(["stocks", "sports"])), "Subject for sports+stocks");
   assert.equal(subjects.get(sharedRouteKey(["energy"])), "Subject for energy");
-  assert.equal(subjects.get(sharedRouteKey(["world", "stocks", "energy"])), "Main subject");
+  assert.equal(subjects.get(sharedRouteKey(["sports", "stocks", "energy"])), "Main subject");
 });
 
 test("shared subject options prefer a route-specific synthesized subject", () => {
-  const sections = [{ id: "world" }, { id: "stocks" }, { id: "energy" }];
-  const route = { topicIds: ["world", "stocks"] };
+  const sections = [{ id: "sports" }, { id: "stocks" }, { id: "energy" }];
+  const route = { topicIds: ["sports", "stocks"] };
   const sharedSections = sections.slice(0, 2);
   const sharedSubjects = new Map([[sharedRouteKey(route.topicIds), "Filtered lead"]]);
 
@@ -98,5 +98,5 @@ test("shared subject options prefer a route-specific synthesized subject", () =>
 });
 
 test("missing run health remains omitted for routed messages", () => {
-  assert.equal(filterRunHealth(undefined, ["world"]), undefined);
+  assert.equal(filterRunHealth(undefined, ["sports"]), undefined);
 });

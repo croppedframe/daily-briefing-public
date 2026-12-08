@@ -13,7 +13,6 @@ const PUBLICATION_NAMES = new Map([
   ["congress.gov", "Congress.gov"],
   ["federalnewsnetwork.com", "Federal News Network"],
   ["federalregister.gov", "Federal Register"],
-  ["irs.gov", "IRS"],
   ["news.google.com", "Google News"],
   ["nytimes.com", "New York Times"],
   ["reuters.com", "Reuters"],

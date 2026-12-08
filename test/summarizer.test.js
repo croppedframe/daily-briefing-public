@@ -47,7 +47,7 @@ test("truncation does not split an emoji surrogate pair", () => {
 
 test("summary citations are limited to URLs actually supplied to the model", () => {
   const postUrl = "https://x.com/i/web/status/123";
-  const articleUrl = "https://www.reuters.com/world/example-story/";
+  const articleUrl = "https://www.reuters.com/sports/example-story/";
   const allowed = suppliedCitationUrls({
     posts: [{ url: postUrl }],
     newsContext: `Publisher: Reuters\nDirect publisher URL: ${articleUrl}`,
@@ -61,7 +61,7 @@ test("summary citations are limited to URLs actually supplied to the model", () 
 
   const cleaned = removeUnsuppliedLinks(summary, allowed);
   assert.match(cleaned, new RegExp(`\\[@account\\]\\(${postUrl.replaceAll("/", "\\/")}\\)`));
-  assert.match(cleaned, /\[Reuters\]\(https:\/\/www\.reuters\.com\/world\/example-story\/\)/);
+  assert.match(cleaned, /\[Reuters\]\(https:\/\/www\.reuters\.com\/sports\/example-story\/\)/);
   assert.match(cleaned, /Invented TIME and ITEP\./);
   assert.doesNotMatch(cleaned, /https:\/\/time\.com|https:\/\/itep\.org|https:\/\/taxpayer\.net/);
 });
